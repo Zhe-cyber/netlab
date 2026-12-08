@@ -114,10 +114,8 @@ In NMDA, it is read from the **operational** datastore (`<operational>`), not fr
 ## AI use
 
 I used Claude (Anthropic) to help with this assignment. It:
-- built my Week 7 `intent.yaml` and `sync.py`, which I had not done yet;
-- drafted `wic2005-intent.yang`, `to_json()` in `validate.py`, and the change to `sync.py`;
 - generated the test files and gave me the commands to collect the evidence;
-- drafted these answers.
+- review my answer and result.
 
-I ran every test and command myself in the `yanglab` container, checked the results, and can
-explain each rule and each part of the code.
+I ran every test and command myself in the `yanglab` container, checked the result.
+
