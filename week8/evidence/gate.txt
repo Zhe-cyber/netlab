@@ -1,0 +1,13 @@
+$ python3 sync.py tests/bad-vlan-4095.yaml --dry-run
+INVALID: tests/bad-vlan-4095.yaml breaks the model, so nothing was planned or sent.
+libyang err : VLAN ids are 2 to 4094 (VLAN 1 belongs to the API). (/wic2005-intent:intent/vlan/id) (line 26)
+libyang err : List instance is missing its key "id". (/wic2005-intent:intent/vlan) (line 29)
+libyang err : Too few "vlan" instances. (/wic2005-intent:intent/vlan[id='50'])
+exit code 1
+
+$ env -u LAB_USERNAME -u LAB_PASSWORD python3 sync.py tests/bad-vlan-4095.yaml --dry-run
+INVALID: tests/bad-vlan-4095.yaml breaks the model, so nothing was planned or sent.
+libyang err : VLAN ids are 2 to 4094 (VLAN 1 belongs to the API). (/wic2005-intent:intent/vlan/id) (line 26)
+libyang err : List instance is missing its key "id". (/wic2005-intent:intent/vlan) (line 29)
+libyang err : Too few "vlan" instances. (/wic2005-intent:intent/vlan[id='50'])
+exit code 1
