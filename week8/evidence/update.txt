@@ -1,0 +1,7 @@
+$ pyang -P $M/ietf --check-update-from old/wic2005-intent.yang wic2005-intent.yang && echo COMPATIBLE
+COMPATIBLE
+
+# scratch: breaking change - protocol made mandatory, default removed
+$ pyang -P $M/ietf --check-update-from old/wic2005-intent.yang scratch/wic2005-intent.yang
+scratch/wic2005-intent.yang:129: error: the default 'any', defined at old/wic2005-intent.yang:131 is illegally removed
+scratch/wic2005-intent.yang:136: error: the mandatory 'true' is illegally added
