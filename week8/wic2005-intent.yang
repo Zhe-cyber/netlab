@@ -1,0 +1,156 @@
+module wic2005-intent {
+  yang-version 1.1;
+  namespace "urn:wic2005:intent";
+  prefix wi;
+
+  import ietf-inet-types {
+    prefix inet;
+    reference
+      "RFC 6991: Common YANG Data Types";
+  }
+
+  organization
+    "WIC2005 Programmable Networks, Universiti Malaya";
+  contact
+    "Student ID ending 4982";
+  description
+    "The schema for my lab intent: the VLANs and ACL entries the Week 7 lab
+     API should hold. Every rule from intent.yaml's comments is enforced here,
+     so an invalid intent is stopped before sync.py makes a plan.";
+
+  revision 2026-12-09 {
+    description
+      "Revision 2: an optional log flag on ACL entries.";
+  }
+
+  revision 2026-12-08 {
+    description
+      "Initial revision: VLANs and ACL entries with every intent rule.";
+  }
+
+  typedef my-prefix {
+    type inet:ipv4-prefix {
+      pattern '10\.82\..*/(1[6-9]|2[0-9]|3[0-2])' {
+        error-message
+          "Addresses must come from my block, 10.82.0.0/16 (prefix length 16 to 32).";
+      }
+    }
+    description
+      "An IPv4 prefix inside 10.82.0.0/16. inet:ipv4-prefix already checks
+       the form a.b.c.d/len; the extra pattern keeps it in my block.";
+  }
+
+  container intent {
+    description
+      "Everything the lab API should hold. Nothing else is kept.";
+    must "count(acl[action = 'permit']) >= 1" {
+      error-message "The ACL needs at least one permit entry.";
+    }
+    must "count(acl[action = 'deny']) >= 1" {
+      error-message "The ACL needs at least one deny entry.";
+    }
+    must "count(acl[port]) >= 1" {
+      error-message "At least one ACL entry needs a port.";
+    }
+
+    leaf student-id-last4 {
+      type string {
+        pattern '4982' {
+          error-message "This intent belongs to student ID ending 4982.";
+        }
+      }
+      mandatory true;
+      description
+        "The last 4 digits of my student ID (never the full ID).";
+    }
+
+    list vlan {
+      key "id";
+      min-elements 6;
+      description
+        "A VLAN. The key makes each id appear only once.";
+      leaf id {
+        type uint16 {
+          range "2..4094" {
+            error-message "VLAN ids are 2 to 4094 (VLAN 1 belongs to the API).";
+          }
+        }
+        description
+          "The 802.1Q VLAN id.";
+      }
+      leaf name {
+        type string {
+          length "1..32";
+          pattern '[A-Za-z0-9_-]+' {
+            error-message "VLAN names use only letters, digits, '-' or '_'.";
+          }
+        }
+        mandatory true;
+        description
+          "The VLAN's name.";
+      }
+    }
+
+    list acl {
+      key "description";
+      ordered-by user;
+      min-elements 4;
+      description
+        "An ACL entry. Keyed by description, so every entry has one and no
+         two entries share one. Order matters, so the user's order is kept.";
+      leaf description {
+        type string {
+          length "1..max";
+        }
+        description
+          "What the entry is for. Unique within the ACL.";
+      }
+      leaf action {
+        type enumeration {
+          enum permit;
+          enum deny;
+        }
+        mandatory true;
+        description
+          "What happens to matching traffic.";
+      }
+      leaf src {
+        type my-prefix;
+        mandatory true;
+        description
+          "Source prefix, e.g. 10.82.30.0/24.";
+      }
+      leaf dst {
+        type my-prefix;
+        mandatory true;
+        description
+          "Destination prefix, e.g. 10.82.20.10/32.";
+      }
+      leaf protocol {
+        type enumeration {
+          enum tcp;
+          enum udp;
+          enum icmp;
+          enum any;
+        }
+        default "any";
+        description
+          "The IP protocol the entry matches.";
+      }
+      leaf port {
+        when "../protocol = 'tcp' or ../protocol = 'udp'";
+        type uint16 {
+          range "1..65535";
+        }
+        description
+          "Destination port. Only for tcp or udp entries.";
+      }
+      leaf log {
+        type boolean;
+        default "false";
+        description
+          "If true, the device logs every packet this entry matches.";
+      }
+    }
+  }
+}
